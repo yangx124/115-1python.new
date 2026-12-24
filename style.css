@@ -1,0 +1,124 @@
+/* 顏色取自你的兩張圖 */
+:root {
+  color-scheme: dark;
+  --navy: #28306f;
+  --gold: #ffc000;
+  --yellow: #ffe95c;
+  --cream: #fff8e1;
+  /* 談話框縮放比例：圖片上的 1px 在畫面上等於多少 */
+  --s: clamp(0.4px, 94vw / 1872, 0.58px);
+}
+
+* { box-sizing: border-box; }
+
+/* 背景圖片 */
+html { background: #99714f url("IMG_6700.png") center top / cover no-repeat fixed; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--cream);
+  font: 20px/1.6 "LXGW WenKai TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  /* 談話框放在畫面的中間下面 */
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 24px 0 calc(48 * var(--s) + 10px);
+  contain: paint;
+}
+
+/* ---------- 談話框 ---------- */
+.box {
+  position: relative;
+  z-index: 0;
+  width: min(94vw, 1872 * var(--s));
+  min-height: calc(508 * var(--s));
+  padding: calc(124 * var(--s)) calc(95 * var(--s)) calc(72 * var(--s)) calc(95 * var(--s));
+  display: flex;
+  flex-direction: column;
+}
+
+/* 用 IMG_6699.png 當邊框：四個角保持原樣，中間可以跟著文字伸縮 */
+.box::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1075 * var(--s)) calc(-76 * var(--s)) calc(-465 * var(--s)) calc(-100 * var(--s));
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(1200 * var(--s)) calc(165 * var(--s)) calc(555 * var(--s)) calc(465 * var(--s));
+  border-image: url("IMG_6699.png") 1200 165 555 465 fill stretch;
+  pointer-events: none;
+}
+
+/* 左上角小標籤上的名字 */
+.name {
+  position: absolute;
+  top: calc(-15 * var(--s));
+  left: calc(192 * var(--s));
+  width: calc(139 * var(--s));
+  margin: 0;
+  text-align: center;
+  font-size: clamp(15px, 38 * var(--s), 23px);
+  font-weight: 700;
+  line-height: calc(50 * var(--s));
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
+.text { margin: 0; white-space: pre-line; text-wrap: pretty; }
+.text .wait { visibility: hidden; }   /* 還沒打出來的字先佔位，框才不會跳動 */
+
+.steps {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 32px;
+  font-size: 18px;
+}
+.steps li { break-inside: avoid; padding: 2px 0 2px 1.5em; text-indent: -1.5em; }
+
+/* ---------- 按鈕 ---------- */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+button {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 4px 18px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--cream);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+button:hover { background: var(--gold); color: #1b2150; }
+button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+
+.warn { margin: 6px 0 0; font-size: 17px; color: var(--yellow); }
+.warn:empty { display: none; }
+
+.sr {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- 手機 ---------- */
+@media (max-width: 700px) {
+  body { font-size: 18px; }
+  .box { padding-left: calc(80 * var(--s)); padding-right: calc(80 * var(--s)); }
+  .steps { columns: 1; font-size: 16px; }
+  .choices.list { flex-direction: column; }
+  .choices.list button { text-align: left; }
+  button { font-size: 17px; padding: 4px 14px; min-width: 48px; }
+}

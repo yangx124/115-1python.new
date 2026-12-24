@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>神父我臭臭</title>
+<meta name="claude:search" content="「今天要不要洗澡？」對話小遊戲。在手繪教堂的星空夜景前，回答談話框裡的問題，得到免洗特赦令或今晚的洗沐護理清單。視覺小說風格的互動問答網頁，由 Python 程式在瀏覽器裡執行。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="box" id="box">
+  <h1 class="name">神父</h1>
+  <p class="text" id="text" aria-hidden="true"></p>
+  <ol class="steps" id="steps" hidden></ol>
+  <p class="warn" id="warn" role="alert"></p>
+  <div class="choices" id="choices"></div>
+  <div class="sr" id="live" aria-live="polite"></div>
+</main>
+
+<!-- ============ 主程式：Python（和 Colab 上的內容相同） ============ -->
+<script type="text/x-python" id="python">
+def ask_yes_no(prompt):
+    """驗證輸入，只接受 y 或 n"""
+    while True:
+        ans = input(f"{prompt} (y/n): ").strip().lower()
+        if ans in ["y", "n"]:
+            return ans
+        print("⚠️ 請輸入 'y' (是) 或 'n' (否)！")
+
+
+def ask_int_range(prompt, min_val, max_val):
+    """取得特定整數範圍的輸入驗證"""
+    while True:
+        val = input(f"{prompt} ({min_val}-{max_val}): ").strip()
+        if val.isdigit():
+            num = int(val)
+            if min_val <= num <= max_val:
+                return num
+        print(f"⚠️ 請輸入介於 {min_val} 到 {max_val} 之間的整數！")
+
+
+def grooming_planner():
+    print("=" * 55)
+    print(" 🛁 「今天要不要洗澡？」個人精緻護理與心理狀態評估器")
+    print("=" * 55)
+
+    # ---------------- 階段一：身心狀態檢測 ----------------
+    print("[第一階段：身心狀態檢測]")
+    has_beard = (
+        ask_yes_no("👉 目前有留鬍子，或是鬍渣明顯需要刮／修整嗎？") == "y"
+    )
+    laziness = ask_int_range(
+        "👉 請評估今天的懶惰程度（1: 精力充沛 ~ 5: 徹底爛泥）", 1, 5
+    )
+
+    print("\n👉 請選擇目前的心情狀態：")
+    print("1. 累到虛脫（只想趕快閉眼）")
+    print("2. 平靜普通（按部就班）")
+    print("3. 興奮／想犒賞自己（有儀式感）")
+    mood_choice = ask_int_range("請選擇心情編號", 1, 3)
+
+    # ---------------- 階段二：判定是否要洗澡 ----------------
+    print("\n[第二階段：外出與活動狀態檢測]")
+    need_shower = False
+
+    while True:
+        if ask_yes_no("1. 今天有出門（超過 2 小時）或有流汗、吃火鍋燒烤嗎？") == "y":
+            need_shower = True
+            break
+
+        if ask_yes_no("2. 雖然整天待在家，但昨天晚上沒有洗澡？") == "y":
+            need_shower = True
+            break
+
+        if ask_yes_no("3. 明天有一整天重要行程／早八／約會，今晚想先洗好？") == "y":
+            need_shower = True
+            break
+
+        # 都未觸發，維持 False
+        break
+
+    # ---------------- 判定結果分支 ----------------
+    # 分支 A：免洗特赦
+    if not need_shower:
+        print("\n" + "=" * 22 + " 判定結果 " + "=" * 22)
+        print("🛋️ 恭喜獲得【免洗特赦令】！")
+        print("今天活動量低且無衛生疑慮，不需要洗澡，直接換睡衣躺平。")
+        if has_beard and laziness <= 2:
+            print(
+                "💡 提醒：雖然不用洗澡，但若明天有出門需求，睡前可稍微乾刮或修整鬍渣。"
+            )
+        print("=" * 52)
+        return
+
+    # 分支 B：必須洗澡，進入護理客製化清單
+    routine = ["基礎淋浴與身體清潔", "洗髮精洗淨頭皮"]
+
+    # 刮鬍判斷：洗熱水澡時毛孔打開、鬍鬚軟化，最適合處理
+    if has_beard:
+        routine.append("刮鬍／修整鬍形（趁熱水蒸氣軟化鬍鬚時處理）")
+
+    print("\n" + "-" * 50)
+    print("🚿 確定要洗澡！進入【進階護理選配程序】...")
+
+    # 懶惰程度連動判定：若爛泥指數過高（>= 4），強制跳過耗時保養
+    if laziness >= 4:
+        print(
+            "🚨 偵測到懶惰指數偏高（爛泥模式）！系統已自動剔除耗時深層保養。"
+        )
+        routine.append("速戰速決模式：擦乾身體、吹乾頭髮即可，不做多餘掙扎！")
+    else:
+        # 1. 髮膜
+        if (
+            ask_yes_no(
+                "👉 最近頭髮乾燥毛躁，或是這週還沒深層護髮過嗎？"
+            )
+            == "y"
+        ):
+            routine.append("厚敷髮膜（洗頭後抹上，靜置 5-10 分鐘沖淨）")
+
+        # 2. 去角質
+        need_scrub = False
+        if ask_yes_no("👉 摸摸手肘或膝蓋，覺得粗糙暗沉需要去角質嗎？") == "y":
+            need_scrub = True
+            routine.append("身體磨砂膏去角質（著重關節與腳跟）")
+
+        # 3. 擦乳液
+        if need_scrub:
+            print("💡 [自動追加] 剛去完角質皮膚脆弱，必須擦乳液鎖水！")
+            routine.append("全身保濕身體乳液")
+        else:
+            if (
+                ask_yes_no("👉 洗完熱水澡後，皮膚容易緊繃乾燥想保濕嗎？")
+                == "y"
+            ):
+                routine.append("全身保濕身體乳液")
+
+        # 4. 剪指甲
+        if (
+            ask_yes_no(
+                "👉 檢查手指與腳趾，指甲白邊超過 2 毫米或有倒刺嗎？"
+            )
+            == "y"
+        ):
+            routine.append("修剪手腳指甲（趁洗完澡甲片變軟時剪）")
+
+    # ---------------- 階段三：輸出今晚洗沐清單與心情叮嚀 ----------------
+    print("\n" + "=" * 20 + " 今晚洗沐護理清單 " + "=" * 20)
+    print(f"📋 共需執行 {len(routine)} 個步驟：")
+    for idx, step in enumerate(routine, 1):
+        print(f"  {idx}. {step}")
+
+    print("\n💬【本日心靈處方箋】")
+    if mood_choice == 1:
+        print(
+            "• 今晚精神已被榨乾，洗完請立刻吹頭躺平，手機開勿擾模式好好休息。"
+        )
+    elif mood_choice == 2:
+        print("• 按部就班完成日常清潔，洗完後喝杯溫水，準備迎接明天。")
+    elif mood_choice == 3:
+        print(
+            "• 儀式感拉滿！洗澡時不妨放點喜歡的音樂，好好享受熱水帶來的放鬆時光。"
+        )
+    print("=" * 52)
+
+
+if __name__ == "__main__":
+    grooming_planner()
+</script>
+
+<!-- ============ 讓網頁接手 input() 和 print() 的小工具，也是 Python ============ -->
+<script type="text/x-python" id="runner">
+import io, json, sys
+
+
+class NeedInput(BaseException):
+    """主程式問到還沒有答案的 input() 時，用它先停下來"""
+
+
+def run(source, answers):
+    """從頭執行主程式，依序填入已有的答案，回傳最新印出的文字和下一個問題"""
+    answers = json.loads(answers)
+    printed = []
+    result = {"text": "", "prompt": None, "error": None}
+
+    def web_print(*args, sep=" ", end="\n"):
+        printed.append(sep.join([str(a) for a in args]) + end)
+
+    def web_input(prompt=""):
+        if not answers:
+            raise NeedInput(prompt)
+        printed.clear()  # 前面的文字已經顯示過了
+        return answers.pop(0)
+
+    try:
+        exec(source, {"__name__": "__main__", "input": web_input, "print": web_print})
+    except NeedInput as stop:
+        result["prompt"] = stop.args[0]
+    except Exception as e:
+        message = io.StringIO()
+        sys.print_exception(e, message)
+        result["error"] = message.getvalue()
+    result["text"] = "".join(printed)
+    return json.dumps(result)
+</script>
+
+<!-- ============ 以下 JavaScript 只負責畫面：打字效果和按鈕 ============ -->
+<script>
+{
+const $ = id => document.getElementById(id);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let finishTyping = null;   // 打字途中呼叫它，會立刻顯示整句
+let onKey = null;          // 目前畫面的鍵盤操作
+
+/* ---------- 談話框 ---------- */
+
+// 一個字一個字打出來
+function type(text) {
+  text = text.trim();
+  const shown = document.createElement("span");
+  const wait = document.createElement("span");
+  wait.className = "wait";
+  $("text").replaceChildren(shown, wait);
+  $("live").textContent = text;
+  const chars = [...text];
+  return new Promise(done => {
+    let i = still ? chars.length : 0;
+    const draw = () => {
+      shown.textContent = chars.slice(0, i).join("");
+      wait.textContent = chars.slice(i).join("");
+    };
+    const end = () => { clearInterval(timer); i = chars.length; draw(); finishTyping = null; done(); };
+    const timer = setInterval(() => { i++; draw(); if (i >= chars.length) end(); }, 35);
+    draw();
+    finishTyping = end;
+    if (still) end();
+  });
+}
+
+// 顯示一句話和按鈕，等使用者選擇後回傳選到的值
+async function show(text, options, { list = false, steps = [], warn = "", anyKey = false } = {}) {
+  $("warn").textContent = warn;
+  $("choices").replaceChildren();
+  $("choices").className = list ? "choices list" : "choices";
+  $("steps").hidden = !steps.length;
+  $("steps").replaceChildren(...steps.map((s, i) => {
+    const li = document.createElement("li");
+    li.textContent = `${i + 1}. ${s}`;
+    return li;
+  }));
+  // 按鈕先放好（看不見），讓框的高度固定
+  const buttons = options.map(o => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = o.label;
+    return b;
+  });
+  $("choices").append(...buttons);
+  $("choices").style.visibility = "hidden";
+  const typing = type(text);
+  if (warn) finishTyping?.();   // 重問同一題時不用再打一次字
+  await typing;
+  $("choices").style.visibility = "";
+  if (options.length === 1) buttons[0].focus({ preventScroll: true });
+
+  return new Promise(done => {
+    const pick = v => { onKey = null; done(v); };
+    buttons.forEach((b, i) => b.onclick = e => { e.stopPropagation(); pick(options[i].value); });
+    onKey = key => {
+      const hit = options.find(o => o.key === key.toLowerCase());
+      if (hit) pick(hit.value);
+      else if (anyKey && key.length === 1 && key !== " ") pick(key);   // 按錯鍵也交給 Python 判斷
+    };
+  });
+}
+
+// 點談話框或按 Enter / 空白鍵：跳過打字動畫
+$("box").addEventListener("click", () => finishTyping?.());
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (finishTyping) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finishTyping(); }
+    return;
+  }
+  onKey?.(e.key);
+});
+
+/* ---------- 把 Python 印出的文字放進談話框 ---------- */
+
+// ===== 標題 ===== 變成【標題】，純分隔線和空行當成換頁
+function toPages(text) {
+  const pages = [[]];
+  for (const line of text.split("\n").map(l => l.trim())) {
+    const title = line.match(/^={5,}\s*(.+?)\s*={5,}$/);
+    if (!line || /^[=-]{5,}$/.test(line)) pages.push([]);
+    else if (title) pages.push([`【${title[1]}】`]);
+    else pages.at(-1).push(line);
+  }
+  return pages.filter(p => p.length);
+}
+
+const numbered = /^\d+\.\s*/;
+
+// 只有文字的一頁；編號的行排成清單
+function showPage(lines, button) {
+  return show(lines.filter(l => !numbered.test(l)).join("\n"), [{ label: button, value: true }],
+    { steps: lines.filter(l => numbered.test(l)).map(l => l.replace(numbered, "")) });
+}
+
+// 顯示 input() 的問題，回傳要交給 Python 的答案
+function ask(prompt, lines) {
+  const warn = lines.filter(l => l.startsWith("⚠️")).join("\n");
+  lines = lines.filter(l => !l.startsWith("⚠️"));
+  const yn = prompt.match(/^(.*?)\s*\(y\/n\):\s*$/s);
+  if (yn) return show([...lines, yn[1]].join("\n"), [
+    { label: "是 (y)", value: "y", key: "y" },
+    { label: "否 (n)", value: "n", key: "n" },
+  ], { warn, anyKey: true });
+
+  const range = prompt.match(/^(.*?)\s*\((\d+)-(\d+)\):\s*$/s);
+  if (range) {
+    const min = +range[2], count = +range[3] - min + 1;
+    const labels = lines.filter(l => numbered.test(l));
+    const list = labels.length === count;          // 前面有印出選項就直接做成按鈕
+    if (list) lines = lines.filter(l => !numbered.test(l));
+    return show([...lines, range[1]].join("\n"), Array.from({ length: count }, (_, i) => (
+      { label: list ? labels[i] : String(min + i), value: String(min + i), key: String(min + i) })),
+      { list, warn, anyKey: true });
+  }
+  throw new Error("網頁還不認得這種問題：" + prompt + "\n（問題結尾請用 (y/n): 或 (1-5): 這種格式）");
+}
+
+/* ---------- 載入 MicroPython（在瀏覽器裡執行 Python 的直譯器） ---------- */
+
+// 放在網站上時用旁邊的 micropython 資料夾；直接在電腦上打開檔案時從網路下載
+async function startPython() {
+  const cdn = "https://cdn.jsdelivr.net/npm/@micropython/micropython-webassembly-pyscript@1.29.0-6/";
+  const load = async base => {
+    const { loadMicroPython } = await import(base + "micropython.mjs");
+    return loadMicroPython({ url: base + "micropython.wasm", heapsize: 4 * 1024 * 1024 });
+  };
+  if (location.protocol === "file:") return load(cdn);
+  return load(new URL("micropython/", document.baseURI).href).catch(() => load(cdn));
+}
+
+/* ---------- 開始 ---------- */
+
+(async () => {
+  let started = false;
+  try {
+    type("正在啟動 Python……");
+    const python = await startPython();
+    started = true;
+    python.runPython($("runner").textContent);
+    const run = python.globals.get("run");
+    const source = $("python").textContent;
+
+    while (true) {                                  // 每一輪是一次完整的評估
+      const answers = [];
+      let lastPrompt = null, lastLines = [];
+      while (true) {
+        const { text, prompt, error } = JSON.parse(run(source, JSON.stringify(answers)));
+        if (error) throw new Error(error);
+        const pages = toPages(text);
+        if (prompt === null) {                      // 程式跑完了
+          for (const [i, p] of pages.entries())
+            await showPage(p, i < pages.length - 1 ? "繼續 ▼" : "再評估一次 ↺");
+          break;
+        }
+        // Python 重問同一題時，把上次的選項一起留著
+        let lines = pages.pop() ?? [];
+        if (prompt === lastPrompt) lines = [...lines, ...lastLines];
+        else lastLines = lines;
+        lastPrompt = prompt;
+        for (const [i, p] of pages.entries())
+          await showPage(p, answers.length || i ? "繼續 ▼" : "開始 ▼");
+        answers.push(await ask(prompt, lines));
+      }
+    }
+  } catch (e) {
+    console.error(e);
+    finishTyping?.();
+    $("choices").replaceChildren();
+    $("steps").hidden = true;
+    type(started ? "Python 執行時發生錯誤：\n" + e.message.trim().split("\n").slice(-3).join("\n")
+                          : "Python 沒有載入成功，請確認網路連線後重新整理頁面。");
+  }
+})();
+}
+</script>
+</body>
+</html>
