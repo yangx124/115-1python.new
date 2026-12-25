@@ -209,14 +209,14 @@ def run(source, answers):
 
 <!-- ============ 以下 JavaScript 只負責畫面：打字效果和按鈕 ============ -->
 <script>
-{
+
 <script src="coins.js"></script>
 <script type="module" src="model-coins.js"></script>
 const $ = id => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let finishTyping = null;   // 打字途中呼叫它，會立刻顯示整句
 let onKey = null;          // 目前畫面的鍵盤操作
-
+{
 /* ---------- 談話框 ---------- */
 
 // 一個字一個字打出來
@@ -382,7 +382,7 @@ async function startPython() {
 
   break;
 }
-        }
+
         // Python 重問同一題時，把上次的選項一起留著
         let lines = pages.pop() ?? [];
         if (prompt === lastPrompt) lines = [...lines, ...lastLines];
