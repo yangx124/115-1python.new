@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="coins.css">
 </head>
 <body>
 
@@ -209,6 +210,7 @@ def run(source, answers):
 <!-- ============ 以下 JavaScript 只負責畫面：打字效果和按鈕 ============ -->
 <script>
 {
+
 const $ = id => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let finishTyping = null;   // 打字途中呼叫它，會立刻顯示整句
